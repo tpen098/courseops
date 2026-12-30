@@ -1,0 +1,10 @@
+title: Basics
+duration: 45
+
+objectives:
+  - Print a value.
+
+examples:
+  - id: hello
+    file: notes/hello.py
+    stdout: "Hello\n"

@@ -1,0 +1,20 @@
+version: 1
+
+course:
+  id: invalid-references
+  name: Invalid References
+  language: python
+
+modules:
+  - basics
+  - loops
+  - functions
+
+checks:
+  ignore:
+    - rule: ZZ999
+      path: modules/basics/
+      reason: Unknown rule ID, reported as an invalid override.
+    - rule: CR001
+      path: modules/functions/
+      reason: Functions has no objectives yet; this suppression is valid.

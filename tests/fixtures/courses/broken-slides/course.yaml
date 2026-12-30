@@ -1,0 +1,22 @@
+version: 1
+
+course:
+  id: broken-slides
+  name: Broken Slides
+  language: python
+
+modules:
+  - basics
+
+presentations:
+  engine: slidev
+  directory: slides
+  decks:
+    - id: missing
+      file: missing.md
+      modules:
+        - basics
+    - id: fails
+      file: fails.md
+      modules:
+        - basics

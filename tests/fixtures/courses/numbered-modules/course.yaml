@@ -1,0 +1,12 @@
+version: 1
+
+course:
+  id: numbered-modules
+  name: Numbered Modules
+  language: python
+
+modules:
+  - introduction
+  - loops
+  - functions
+  - review

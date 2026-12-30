@@ -1,0 +1,89 @@
+# Slides with `course build`
+
+Slides are optional. A course that declares no `presentations` in
+`course.yaml` skips every slide step and still checks, tests and exports.
+
+```yaml
+presentations:
+  engine: slidev
+  directory: slides      # the Slidev project
+  decks:
+    - id: basics
+      file: basics.md    # slides/basics.md
+      modules: [basics]  # modules the deck covers
+```
+
+## What `course check` looks at
+
+Without running Slidev, `course check` follows each deck and the slide parts
+it imports, and reports (SL003) any that is missing:
+
+- slide parts: `src: ./parts/intro.md` in a slide's frontmatter, relative to
+  the file, or `src: /parts/intro.md` from the slides folder;
+- code snippets: `<<< @/snippets/hello.py`, where `@` is the slides folder.
+  Slidev refuses snippets outside that folder, so keep the files a deck shows
+  under it;
+- images: `![Diagram](/images/diagram.svg)` from `slides/public/`, or a
+  relative path from the file.
+
+Slide parts and images must stay inside the course, and snippets inside the
+slides folder. Dynamic expressions and
+Vue components are not checked.
+
+## Building and exporting
+
+```bash
+course build                 # every deck, as a static site
+course build --deck basics   # one deck
+course export --kind slides  # every deck as a PDF
+```
+
+Builds go to `dist/presentations/<deck>/` and PDFs to
+`dist/presentations/<deck>.pdf`. Each result is written next to its target
+first and moved into place only when it is complete and nonempty, so a failed
+run leaves the earlier output as it was. Sources are never changed.
+
+The tool runs the course's own Slidev, `slides/node_modules/.bin/slidev`, and
+never installs packages. Install them first, in the slides folder:
+
+```bash
+cd slides && npm install   # @slidev/cli, plus playwright-chromium for PDFs
+```
+
+Without that command the build exits with code 3. A deck that fails to build
+is reported as SL001 with the end of Slidev's output, and exits 1; decks with
+static problems are skipped.
+
+## Checking slides in a browser
+
+```bash
+course build --visual
+```
+
+After each deck builds, `--visual` opens every slide in Chromium at Slidev's
+980 by 552 canvas and reports:
+
+- SL002 (warning): an element that extends past the slide, or a code block or
+  table whose content is cut off inside its box;
+- SL003: an image that did not load;
+- SL001: a script error, a console error or a file that failed to load.
+
+Each finding names the deck and slide number, and slides with a finding get a
+screenshot in `dist/reports/screenshots/<deck>/`. Only a slide's first state
+is measured, not each click step. A finding means the layout is probably
+wrong, not certainly.
+
+When a slide overflows on purpose, suppress SL002 for its deck with a reason:
+
+```yaml
+checks:
+  ignore:
+    - rule: SL002
+      path: slides/basics.md
+      reason: The long listing scrolls on purpose.
+```
+
+The check needs Node.js and `playwright-chromium` in the slides folder, with
+its browser installed (`npx playwright install chromium`). Without them the
+command exits 3. The browser runs the deck's own scripts, so check only decks
+you trust.

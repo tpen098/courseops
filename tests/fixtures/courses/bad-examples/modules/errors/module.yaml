@@ -1,0 +1,64 @@
+title: Errors
+duration: 60
+
+objectives:
+  - Recognise common errors.
+
+examples:
+  - id: wrong-exception
+    file: notes/wrong_exception.py
+    raises: ValueError
+
+  - id: wrong-output
+    file: notes/wrong_output.py
+    stdout: "5\n"
+
+  - id: unexpected-exit
+    file: notes/unexpected_exit.py
+
+  - id: endless
+    file: notes/endless.py
+    timeout: 1
+
+  - id: undeclared-syntax
+    file: notes/undeclared_syntax.py
+
+  - id: intended-syntax
+    file: notes/intended_syntax.py
+    syntax_error: true
+
+  - id: intended-indentation
+    file: notes/intended_indentation.py
+    syntax_error: true
+
+exercises:
+  - id: fix-the-prints
+    starter: exercises/fix_the_prints.py
+    syntax_error: true
+    solutions:
+      - solutions/fix_the_prints.py
+    tests:
+      - tests/test_fix_the_prints.py
+
+  - id: double
+    starter: exercises/double.py
+    solutions:
+      - solutions/double.py
+      - solutions/double_v2.py
+    tests:
+      - tests/test_double.py
+
+  - id: sum-loop
+    starter: exercises/sum_loop.py
+    solutions:
+      - solutions/sum_loop.py
+      - solutions/sum_loop_v2.py
+    tests:
+      - tests/test_sum_loop.py
+    ast:
+      - require: For
+        scope: total
+        message: Use a for loop.
+      - forbid_call: sum
+        scope: total
+        message: Add the numbers yourself instead of calling sum().

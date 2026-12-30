@@ -1,0 +1,14 @@
+{
+  "name": "with-slides-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "slidev build basics.md --out dist/basics",
+    "export": "slidev export basics.md --output dist/basics.pdf"
+  },
+  "devDependencies": {
+    "@slidev/cli": "^54.0.0",
+    "@slidev/export": "^54.0.0",
+    "playwright-chromium": "^1.66.0"
+  }
+}

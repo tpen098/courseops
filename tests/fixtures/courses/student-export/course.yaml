@@ -1,0 +1,18 @@
+version: 1
+
+course:
+  id: student-export
+  name: Student Export
+  description: What students receive, and what they never do.
+  language: python
+  release: "2.0"
+
+modules:
+  - basics
+  - loops
+
+distribution:
+  include_root:
+    - pyproject.toml
+  include_public_tests: true
+  solutions: zip

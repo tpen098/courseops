@@ -1,0 +1,6 @@
+[
+  {"file": "day_01/notes/01_hello.py"},
+  {"file": "day_01/notes/02_input_is_text.py", "stdin": "20\n", "fails": true},
+  {"file": "day_02/solution/count.py", "stdin": "3\n"},
+  {"file": "day_02/solution/count_v2.py", "same_as": "day_02/solution/count.py"}
+]

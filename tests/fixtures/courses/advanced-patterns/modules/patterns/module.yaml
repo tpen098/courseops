@@ -1,0 +1,30 @@
+title: Patterns
+duration: 240
+
+objectives:
+  - Test code with pytest.
+  - Build a small package.
+
+examples:
+  - id: parametrize-demo
+    pytest: notes/parametrize/
+
+  - id: failing-demo
+    pytest: notes/failing_demo/
+    expect_failures: 1
+
+exercises:
+  - id: library-app
+    starter: exercises/library_app/
+    solutions:
+      - solutions/library_app/
+      - solutions/library_app_v2/
+    tests:
+      - tests/library_app/
+
+  - id: test-the-validator
+    mode: write-tests
+    starter: exercises/test_validator.py
+    target: exercises/validator.py
+    solutions:
+      - solutions/test_validator.py

@@ -1,0 +1,15 @@
+version: 1
+
+course:
+  id: python-only
+  name: Python Only
+  description: A valid course with no presentations.
+  language: python
+  release: "0.1.0"
+
+modules:
+  - introduction
+  - functions
+
+python:
+  requires: ">=3.12"

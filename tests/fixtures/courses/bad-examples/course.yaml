@@ -1,0 +1,9 @@
+version: 1
+
+course:
+  id: bad-examples
+  name: Bad Examples
+  language: python
+
+modules:
+  - errors

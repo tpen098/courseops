@@ -1,0 +1,3 @@
+def triple(n):
+    # Return n times three.
+    ...

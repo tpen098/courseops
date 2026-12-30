@@ -1,0 +1,10 @@
+version: 1
+
+course:
+  id: duplicate-module-ids
+  name: Duplicate Module IDs
+  language: python
+
+modules:
+  - basics
+  - loops

@@ -1,0 +1,18 @@
+version: 1
+
+course:
+  id: with-slides
+  name: With Slides
+  language: python
+
+modules:
+  - basics
+
+presentations:
+  engine: slidev
+  directory: slides
+  decks:
+    - id: basics
+      file: basics.md
+      modules:
+        - basics

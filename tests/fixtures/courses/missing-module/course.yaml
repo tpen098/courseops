@@ -1,0 +1,10 @@
+version: 1
+
+course:
+  id: missing-module
+  name: Missing Module
+  language: python
+
+modules:
+  - present
+  - absent

@@ -1,0 +1,18 @@
+title: Loops
+duration: 30
+
+prerequisites:
+  - basics
+  - variables
+
+objectives:
+  - Repeat work.
+
+exercises:
+  - id: countdown
+    starter: exercises/countdown.py
+    solutions:
+      - solutions/countdown.py
+      - solutions/countdown_v2.py
+    tests:
+      - tests/test_countdown.py

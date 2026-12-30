@@ -1,0 +1,20 @@
+title: Basics
+duration: 45
+
+objectives:
+  - Write a function that returns a value.
+
+exercises:
+  - id: double
+    starter: exercises/double.py
+    solutions:
+      - solutions/double.py
+    tests:
+      - tests/test_double.py
+    public_tests: true
+  - id: triple
+    starter: exercises/triple.py
+    solutions:
+      - solutions/triple.py
+    tests:
+      - tests/test_triple.py

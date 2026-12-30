@@ -1,0 +1,30 @@
+title: Introduction
+duration: 60
+
+objectives:
+  - Print text.
+  - Read input.
+
+examples:
+  - id: greeting
+    file: notes/greeting.py
+    stdin: "Ada\n"
+    stdout: "Name? Hello, Ada!\n"
+
+  - id: division-error
+    file: notes/division_error.py
+    raises: ZeroDivisionError
+
+  - id: fragment
+    file: notes/fragment.py
+    execute: false
+
+exercises:
+  - id: rectangle-area
+    starter: exercises/rectangle_area.py
+    solutions:
+      - solutions/rectangle_area.py
+      - solutions/rectangle_area_v2.py
+    tests:
+      - tests/test_rectangle_area.py
+    public_tests: false

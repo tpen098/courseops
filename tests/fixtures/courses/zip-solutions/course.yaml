@@ -1,0 +1,9 @@
+version: 1
+
+course:
+  id: zip-solutions
+  name: Zip Solutions
+  language: python
+
+modules:
+  - introduction

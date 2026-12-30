@@ -1,0 +1,38 @@
+"""A stand-in for the Slidev command, so builds are tested without Node.
+
+It understands ``build DECK --out DIR`` and ``export DECK --format pdf --output
+FILE``. A deck containing ``fake-slidev: fail`` fails like a broken deck, and
+one containing ``fake-slidev: empty`` exits cleanly without writing anything.
+"""
+
+import sys
+from pathlib import Path
+
+
+def option(args, name):
+    return args[args.index(name) + 1]
+
+
+def main(args):
+    command, deck = args[0], Path(args[1])
+    text = deck.read_text(encoding="utf-8")
+    if "fake-slidev: fail" in text:
+        print(f"Error: [vite] failed to parse {deck.name} at slide 2", file=sys.stderr)
+        return 1
+    if "fake-slidev: empty" in text:
+        return 0
+    if command == "build":
+        out = Path(option(args, "--out"))
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "index.html").write_text(f"<html>{deck.stem}</html>\n", encoding="utf-8")
+    elif command == "export":
+        pdf = b"%PDF-1.4\n" + text.encode("utf-8") + b"\n%%EOF\n"
+        Path(option(args, "--output")).write_bytes(pdf)
+    else:
+        print(f"unknown command {command}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

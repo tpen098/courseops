@@ -1,0 +1,13 @@
+title: Symlink
+duration: 20
+
+objectives:
+  - Compute an area.
+
+exercises:
+  - id: rectangle-area
+    starter: exercises/rectangle_area.py
+    solutions:
+      - solutions/rectangle_area.py
+    tests:
+      - tests/test_rectangle_area.py

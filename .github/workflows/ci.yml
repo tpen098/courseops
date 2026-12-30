@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+
+  test:
+    name: test (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.12", "3.13", "3.14"]
+        include:
+          - os: macos-latest
+            python: "3.12"
+          - os: windows-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run pytest
+
+  slides:
+    name: slides end to end (real Slidev and browser)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: uv sync --locked
+      - name: Install Slidev and Chromium in a copy of the fixture course
+        run: |
+          cp -r tests/fixtures/courses/with-slides "$RUNNER_TEMP/with-slides"
+          cd "$RUNNER_TEMP/with-slides/slides"
+          npm install --no-audit --no-fund @slidev/cli @slidev/theme-default playwright-chromium
+          npx playwright install --with-deps chromium
+      - name: Build, check and export real decks
+        run: uv run pytest -ra tests/test_slides_e2e.py
+        env:
+          COURSE_SLIDES_E2E: ${{ runner.temp }}/with-slides
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --group docs
+      - run: uv run mkdocs build --strict
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv build
+      - name: Install the wheel in a clean environment
+        shell: bash
+        run: |
+          uv venv /tmp/clean
+          uv pip install --python /tmp/clean dist/*.whl
+          /tmp/clean/bin/course --version
+      - name: Use the sdist in a clean environment
+        shell: bash
+        run: |
+          uv venv /tmp/sdist
+          uv pip install --python /tmp/sdist dist/*.tar.gz
+          /tmp/sdist/bin/course init /tmp/demo
+          /tmp/sdist/bin/course check --root /tmp/demo
+          /tmp/sdist/bin/course export --root /tmp/demo
+          ls /tmp/demo/dist/archives/demo-student.zip

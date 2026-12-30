@@ -1,0 +1,13 @@
+version: 1
+
+course:
+  id: advanced-patterns
+  name: Advanced Patterns
+  description: A valid course using less common patterns.
+  language: python
+
+modules:
+  - patterns
+
+distribution:
+  solutions: zip

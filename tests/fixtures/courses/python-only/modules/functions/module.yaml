@@ -1,0 +1,13 @@
+title: Functions
+duration: 90
+
+prerequisites:
+  - introduction
+
+objectives:
+  - Define and call a function.
+
+examples:
+  - id: define-call
+    file: notes/define_call.py
+    stdout: "Hi\nHi\n"

@@ -1,0 +1,13 @@
+version: 1
+
+course:
+  id: unsafe-archives
+  name: Unsafe Archives
+  language: python
+
+modules:
+  - traversal
+  - absolute
+  - duplicate
+  - symlink
+  - expansion

@@ -1,0 +1,7 @@
+title: Intro
+duration: -10
+summary: Unknown key.
+
+exercises:
+  - id: lonely
+    starter: exercises/lonely.py

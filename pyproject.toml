@@ -1,0 +1,61 @@
+[project]
+name = "courseops"
+version = "0.1.0"
+description = "Validate, test, build and distribute Git-based programming courses"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Stephen Singer" }]
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Education",
+]
+dependencies = [
+    "pydantic>=2.11",
+    "pyyaml>=6.0.2",
+    "rich>=13",
+    "typer>=0.16",
+]
+
+[project.urls]
+Homepage = "https://github.com/tpen098/courseops"
+Documentation = "https://tpen098.github.io/courseops/"
+Issues = "https://github.com/tpen098/courseops/issues"
+
+[project.scripts]
+course = "courseops.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.12"]
+docs = ["mkdocs-material>=9.5"]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Fixture courses, current and legacy, hold deliberately broken Python.
+extend-exclude = ["tests/fixtures/courses", "tests/fixtures/legacy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Fixture courses carry their own tests, which run only under the toolkit.
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--ignore=tests/fixtures/courses",
+    "--ignore=tests/fixtures/legacy",
+]
+pythonpath = ["tests"]

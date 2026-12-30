@@ -1,0 +1,10 @@
+version: 1
+
+course:
+  id: solution-storage
+  name: Solution Storage
+  language: python
+
+modules:
+  - wrapped
+  - both

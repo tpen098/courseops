@@ -1,0 +1,10 @@
+version: 1
+
+course:
+  id: invalid-config
+  name: Invalid Config
+  name: Duplicate Name
+  language: python
+
+modules:
+  - intro
