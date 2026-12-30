@@ -67,3 +67,20 @@ def test_a_course_that_already_meets_the_contract_needs_no_renames():
     assert code == 0
     assert payload["data"]["renames"] == []
     assert "course.yaml" not in [m["path"] for m in payload["data"]["manifests"]]
+
+
+def test_finds_modules_inside_a_grouping_folder(tmp_path):
+    for folder in ("day_01", "bonus/01_python_plus", "bonus/02_data"):
+        (tmp_path / folder / "notes").mkdir(parents=True)
+        (tmp_path / folder / "notes" / "01_hello.py").write_text("print('hi')\n")
+    (tmp_path / "README.md").write_text("# Course\n")
+    code, payload = run_json("migrate", "--dry-run", "--root", str(tmp_path))
+    assert code == 0
+    data = payload["data"]
+    assert data["modules"] == 3
+    renames = {(r["from"], r["to"]) for r in data["renames"]}
+    assert ("bonus/01_python_plus", "modules/bonus-python-plus") in renames
+    assert ("bonus/02_data", "modules/bonus-data") in renames
+    why = {r["from"]: r["why"] for r in data["renames"]}
+    assert "out of bonus/" in why["bonus/02_data"]
+    assert data["manifests"][0]["modules"] == ["01-<topic>", "bonus-python-plus", "bonus-data"]
