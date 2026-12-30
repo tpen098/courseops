@@ -285,6 +285,41 @@ def _expected_errors(script: Path) -> dict[str, str] | None:
     return None
 
 
+_NOT_DECKS = {"node_modules", "public", "components", "layouts", "styles", "setup", "dist"}
+
+
+def _is_deck(path: Path, *, nested: bool) -> bool:
+    """A deck is a Markdown file that is not a document about the folder.
+
+    Files named in capitals, such as ``README.md`` or ``AGENTS.md``, are
+    documentation. One folder down, only files that open with Slidev
+    frontmatter count, so slide parts and notes are left out.
+    """
+    if path.stem.isupper():
+        return False
+    if not nested:
+        return True
+    try:
+        with path.open(encoding="utf-8") as handle:
+            return handle.readline().strip() == "---"
+    except (OSError, UnicodeDecodeError):
+        return False
+
+
+def find_decks(slides: Path) -> list[str]:
+    """Return deck files relative to ``slides``, at its top or one folder down."""
+    decks = [p.name for p in sorted(slides.glob("*.md")) if _is_deck(p, nested=False)]
+    for folder in sorted(p for p in slides.iterdir() if p.is_dir()):
+        if folder.name in _NOT_DECKS or folder.name.startswith("."):
+            continue
+        decks += [
+            f"{folder.name}/{p.name}"
+            for p in sorted(folder.glob("*.md"))
+            if _is_deck(p, nested=True)
+        ]
+    return decks
+
+
 def migration_report(root: Path) -> dict[str, Any]:
     """Return the migration plan for the repository at ``root``. Writes nothing."""
     report = Report()
@@ -316,7 +351,7 @@ def migration_report(root: Path) -> dict[str, Any]:
         )
     slides = root / "slides"
     if slides.is_dir() and not (root / ROOT_MANIFEST).is_file():
-        decks = sorted(p.name for p in slides.glob("*.md"))
+        decks = find_decks(slides)
         report.translations.append(
             {
                 "path": "slides/",

@@ -67,3 +67,20 @@ def test_a_course_that_already_meets_the_contract_needs_no_renames():
     assert code == 0
     assert payload["data"]["renames"] == []
     assert "course.yaml" not in [m["path"] for m in payload["data"]["manifests"]]
+
+
+def test_finds_decks_one_folder_down_and_skips_documentation(tmp_path):
+    slides = tmp_path / "slides"
+    (slides / "theme" / "day-01").mkdir(parents=True)
+    (slides / "components").mkdir()
+    (slides / "README.md").write_text("# Slides\n")
+    (slides / "AGENTS.md").write_text("# Notes\n")
+    (slides / "theme" / "day-01.md").write_text("---\ntheme: default\n---\n# Day 1\n")
+    (slides / "theme" / "notes.md").write_text("Some notes\n")
+    (slides / "theme" / "day-01" / "part.md").write_text("---\n---\n")
+    (slides / "components" / "Card.md").write_text("---\n---\n")
+    (tmp_path / "README.md").write_text("# Course\n")
+    code, payload = run_json("migrate", "--dry-run", "--root", str(tmp_path))
+    assert code == 0
+    declared = {t["path"]: t["to"] for t in payload["data"]["translations"]}
+    assert declared["slides/"] == "presentations.decks: theme/day-01.md"
