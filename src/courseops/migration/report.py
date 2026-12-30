@@ -49,6 +49,7 @@ class LegacyModule:
     folder: Path
     number: int | None
     slug: str | None  # None when the folder name says nothing about the topic
+    group: str | None = None  # the folder that holds it, such as ``bonus``
 
 
 def _slug(text: str) -> str:
@@ -64,28 +65,60 @@ def _topic_from_pdf(folder: Path) -> str | None:
     return None
 
 
+def _has_content(folder: Path) -> bool:
+    return any((folder / name).exists() for name in _CONTENT)
+
+
+def _subfolders(folder: Path) -> list[Path]:
+    return [p for p in sorted(folder.iterdir()) if p.is_dir() and not p.name.startswith(".")]
+
+
+def _legacy_module(folder: Path, group: str | None = None) -> LegacyModule:
+    day = _DAY.match(folder.name)
+    prefixed = _PREFIXED.match(folder.name)
+    if day:
+        return LegacyModule(folder, int(day.group(1)), _topic_from_pdf(folder), group)
+    if prefixed:
+        return LegacyModule(folder, int(prefixed.group(1)), _slug(prefixed.group(2)), group)
+    return LegacyModule(folder, None, _slug(folder.name) or None, group)
+
+
 def find_modules(root: Path) -> list[LegacyModule]:
-    """Return the folders that look like modules, in numeric then name order."""
+    """Return the folders that look like modules, in numeric then name order.
+
+    A folder with no content of its own whose subfolders look like modules,
+    such as ``bonus/01_extras``, is a group: its modules come after the others.
+    """
     found = []
-    candidates = [p for p in sorted(root.iterdir()) if p.is_dir() and not p.name.startswith(".")]
+    candidates = _subfolders(root)
     if (root / MODULES_DIR).is_dir():
-        candidates += [p for p in sorted((root / MODULES_DIR).iterdir()) if p.is_dir()]
+        candidates += _subfolders(root / MODULES_DIR)
     for folder in candidates:
-        if folder.name in _SKIP or not any((folder / name).exists() for name in _CONTENT):
+        if folder.name in _SKIP:
             continue
-        day = _DAY.match(folder.name)
-        prefixed = _PREFIXED.match(folder.name)
-        if day:
-            found.append(LegacyModule(folder, int(day.group(1)), _topic_from_pdf(folder)))
-        elif prefixed:
-            found.append(LegacyModule(folder, int(prefixed.group(1)), _slug(prefixed.group(2))))
-        else:
-            found.append(LegacyModule(folder, None, _slug(folder.name) or None))
-    return sorted(found, key=lambda m: (m.number is None, m.number or 0, m.folder.name))
+        if _has_content(folder):
+            found.append(_legacy_module(folder))
+            continue
+        group = _slug(folder.name)
+        for inner in _subfolders(folder):
+            if inner.name not in _SKIP and _has_content(inner):
+                found.append(_legacy_module(inner, group))
+    return sorted(
+        found,
+        key=lambda m: (
+            m.group is not None,
+            m.group or "",
+            m.number is None,
+            m.number or 0,
+            m.folder.name,
+        ),
+    )
 
 
 def _target(module: LegacyModule) -> str:
     topic = module.slug or "<topic>"
+    if module.group:
+        return f"{MODULES_DIR}/{module.group}-{topic}"
     prefix = f"{module.number:02d}-" if module.number is not None else ""
     return f"{MODULES_DIR}/{prefix}{topic}"
 
@@ -104,6 +137,8 @@ def _module_findings(root: Path, module: LegacyModule, report: Report) -> None:
     target = _target(module)
     if shown != target:
         why = "add an order prefix and a topic slug"
+        if module.group:
+            why = f"move out of {module.folder.parent.name}/ into modules/, named for its group"
         if module.slug is None:
             why = "the folder name says nothing about the topic: choose a slug"
             report.manual.append({"path": shown, "what": why})
