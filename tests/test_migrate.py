@@ -84,3 +84,20 @@ def test_finds_modules_inside_a_grouping_folder(tmp_path):
     why = {r["from"]: r["why"] for r in data["renames"]}
     assert "out of bonus/" in why["bonus/02_data"]
     assert data["manifests"][0]["modules"] == ["01-<topic>", "bonus-python-plus", "bonus-data"]
+
+
+def test_finds_decks_one_folder_down_and_skips_documentation(tmp_path):
+    slides = tmp_path / "slides"
+    (slides / "theme" / "day-01").mkdir(parents=True)
+    (slides / "components").mkdir()
+    (slides / "README.md").write_text("# Slides\n")
+    (slides / "AGENTS.md").write_text("# Notes\n")
+    (slides / "theme" / "day-01.md").write_text("---\ntheme: default\n---\n# Day 1\n")
+    (slides / "theme" / "notes.md").write_text("Some notes\n")
+    (slides / "theme" / "day-01" / "part.md").write_text("---\n---\n")
+    (slides / "components" / "Card.md").write_text("---\n---\n")
+    (tmp_path / "README.md").write_text("# Course\n")
+    code, payload = run_json("migrate", "--dry-run", "--root", str(tmp_path))
+    assert code == 0
+    declared = {t["path"]: t["to"] for t in payload["data"]["translations"]}
+    assert declared["slides/"] == "presentations.decks: theme/day-01.md"
