@@ -127,8 +127,15 @@ env:
 jobs:
   deliver:
     runs-on: ubuntu-latest
+    # The course and the student repository sit side by side: course export
+    # refuses a folder inside the course repository.
+    defaults:
+      run:
+        working-directory: source
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: source
       - uses: astral-sh/setup-uv@v7
       - name: Read the course
         id: course
@@ -153,7 +160,7 @@ jobs:
           node-version: "22"
       - name: Install the slide tooling
         if: steps.course.outputs.slides == 'true'
-        working-directory: ${{{{ steps.course.outputs.slides_dir }}}}
+        working-directory: source/${{{{ steps.course.outputs.slides_dir }}}}
         run: |
           npm ci
           npx playwright install --with-deps chromium
@@ -163,14 +170,10 @@ jobs:
           repository: ${{{{ steps.course.outputs.student_repo }}}}
           token: ${{{{ secrets.STUDENT_REPO_TOKEN }}}}
           path: student
-      # course export refuses a folder inside the course repository, and
-      # checkout only writes inside it, so move the student checkout out.
-      - name: Move the student repository out of the workspace
-        run: mv student "$RUNNER_TEMP/student"
       - name: Export and sync the student files
-        run: uvx --from "{source}" course export --to "$RUNNER_TEMP/student"
+        run: uvx --from "{source}" course export --to ../student
       - name: Open the delivery pull request
-        working-directory: ${{{{ runner.temp }}}}/student
+        working-directory: student
         env:
           GH_TOKEN: ${{{{ secrets.STUDENT_REPO_TOKEN }}}}
         run: |
