@@ -79,6 +79,14 @@ static problems are skipped. A PDF export that stops is run once more before
 it counts as failed, because Vite sometimes reloads the page mid-export when it
 finds a new dependency.
 
+## Reproducible PDFs
+
+An exported PDF carries no export date or random ID: both are fixed, so a
+deck that did not change exports to the same bytes and a student repository
+sync leaves its PDF alone. When `qpdf` is installed, each PDF is also
+rewritten smaller without losing anything: text stays selectable and pages
+look the same. The delivery workflow that `course init` writes installs it.
+
 ## Checking slides in a browser
 
 ```bash
