@@ -180,3 +180,19 @@ def test_markdown_links_skip_code_web_links_and_anchors():
         (1, True, "img/x.png"),
         (5, False, "ref.md"),
     ]
+
+
+def test_links_to_generated_student_files_pass(fixture_copy):
+    slides = fixture_copy("with-slides")
+    with open(slides / "README.md", "a", encoding="utf-8") as f:
+        f.write("\n[Contents](CONTENTS.md), [PDF](slides/basics.pdf), [other](slides/other.pdf)\n")
+    assert [(d.rule, d.message) for d in check(slides).diagnostics] == [
+        ("MD001", "link 'slides/other.pdf' points to a file that does not exist")
+    ]
+    export = fixture_copy("student-export")
+    with open(export / "README.md", "a", encoding="utf-8") as f:
+        f.write("\n[Solutions](modules/basics/solution.zip)\n")
+    with open(export / "modules/basics/notes/extra.md", "w", encoding="utf-8") as f:
+        f.write("[Solutions](../solution.zip) and [slides](../../../slides/basics.pdf)\n")
+    found = [(d.rule, d.path, d.line) for d in check(export).diagnostics]
+    assert found == [("MD001", "modules/basics/notes/extra.md", 1)]

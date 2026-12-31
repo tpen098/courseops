@@ -27,6 +27,11 @@ course export --dry-run          # list what would ship; write nothing
   folder or a ZIP. It discourages browsing; it is not a security measure.
   Every export says when solutions ship.
 
+The root `README.md` is the students' own README, so it may link to the
+generated files: `course check` accepts links to `CONTENTS.md`, to
+`slides/<deck>.pdf` for each declared deck when PDFs ship, and to a module's
+`solution.zip` when solutions ship.
+
 ## What never ships
 
 Slide sources, the `solutions/` folder and any stored `solution.zip`, private

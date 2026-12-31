@@ -150,7 +150,7 @@ prerequisites: [basics]
 
 ## MD001
 
-**Broken local Markdown link.** A Markdown link points to a file that does not exist or lies outside the course. Web links and in-page anchors are not checked.
+**Broken local Markdown link.** A Markdown link points to a file that does not exist or lies outside the course. Web links and in-page anchors are not checked. Links to files that course export generates for students, such as CONTENTS.md, slides/<deck>.pdf and a module's solution.zip, pass.
 
 Fix: Fix the link target or add the missing file.
 
