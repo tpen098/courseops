@@ -35,7 +35,7 @@ SECRET = "STUDENT_REPO_TOKEN"
 class PublishOptions:
     root: Path | None = None
     owner: str | None = None
-    author_repo: str | None = None  # default: <course-id>-slides
+    author_repo: str | None = None  # default: <course-id>-source
     student_repo: str | None = None  # default: <course-id>
     student_private: bool = False
     dry_run: bool = False
@@ -47,7 +47,7 @@ class Refused(Exception):
 
 def _names(course: Course, options: PublishOptions, owner: str | None) -> tuple[str, str]:
     course_id = course.manifest.course.id
-    author = options.author_repo or f"{course_id}-slides"
+    author = options.author_repo or f"{course_id}-source"
     student = options.student_repo or course_id
     for name in (owner or "owner", author, student):
         if not _NAME.match(name):

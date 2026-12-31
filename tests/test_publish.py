@@ -48,7 +48,7 @@ def test_dry_run_changes_nothing_and_needs_no_gh(fixture_copy, tmp_path, monkeyp
     before = (root / "course.yaml").read_text(encoding="utf-8")
     result = publish(root, dry_run=True, owner="teacher")
     assert result.exit_code is ExitCode.OK
-    assert result.data["author_repo"] == "teacher/python-only-slides"
+    assert result.data["author_repo"] == "teacher/python-only-source"
     assert result.data["student_repo"] == "teacher/python-only"
     assert (root / "course.yaml").read_text(encoding="utf-8") == before
     assert not (root / ".git").exists()
@@ -88,7 +88,7 @@ def test_creates_a_private_authoring_and_a_public_student_repository(fixture_cop
     result = publish(root)
     assert result.exit_code is ExitCode.OK, (result.diagnostics, result.invalid, result.tooling)
     author, student = gh()["created"]
-    assert (author["name"], author["visibility"]) == ("teacher/student-export-slides", "private")
+    assert (author["name"], author["visibility"]) == ("teacher/student-export-source", "private")
     assert (student["name"], student["visibility"]) == ("teacher/student-export", "public")
     assert (
         "course.yaml" in author["files"] and "modules/basics/solutions/double.py" in author["files"]
@@ -100,7 +100,7 @@ def test_creates_a_private_authoring_and_a_public_student_repository(fixture_cop
     assert log.stdout == ""
     assert (
         result.data["secret"]
-        == "gh secret set STUDENT_REPO_TOKEN --repo teacher/student-export-slides"
+        == "gh secret set STUDENT_REPO_TOKEN --repo teacher/student-export-source"
     )
 
 
@@ -126,7 +126,7 @@ def test_refuses_a_course_that_already_has_a_remote(fixture_copy, gh):
 def test_init_publish_scaffolds_and_publishes(tmp_path, gh):
     result = run("init", str(tmp_path / "demo"), "--publish", "--owner", "teacher")
     assert result.returncode == 0, result.stdout + result.stderr
-    assert [r["name"] for r in gh()["created"]] == ["teacher/demo-slides", "teacher/demo"]
+    assert [r["name"] for r in gh()["created"]] == ["teacher/demo-source", "teacher/demo"]
 
 
 def test_records_the_student_repository_in_course_yaml(tmp_path):
