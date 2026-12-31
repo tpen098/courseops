@@ -196,8 +196,10 @@ jobs:
           url="$(gh pr create --base "$base" --head "$branch" \\
             --title "Update student materials" \\
             --body "Synced by course export from $GITHUB_REPOSITORY at $GITHUB_SHA.")"
+          # No pipe into grep -q: it stops reading at the first match, and with
+          # pipefail a long list then read as PDFs only.
           if [ "$AUTO_MERGE_PDFS" = "true" ] \\
-            && ! printf '%s\\n' "$changed" | grep -qvE '(\\.pdf|^\\.course-sync\\.json)$'; then
+            && ! grep -qvE '(\\.pdf|^\\.course-sync\\.json)$' <<< "$changed"; then
             gh pr merge "$url" --squash --delete-branch
             echo "Only PDFs changed: merged $url."
           else
