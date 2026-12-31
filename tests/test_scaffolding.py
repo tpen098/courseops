@@ -1,6 +1,7 @@
 """``course init`` and ``course add``: generated courses pass, nothing is overwritten."""
 
 import subprocess
+import sys
 import textwrap
 
 import pytest
@@ -87,6 +88,7 @@ def test_add_refuses_existing_folder_and_flow_lists(tmp_path):
     assert not (root / "modules" / "functions").exists()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="the workflow step runs in bash on Linux")
 def test_checks_workflow_installs_root_and_module_requirements(tmp_path):
     root = tmp_path / "course"
     init_course(root)
