@@ -24,7 +24,8 @@ def main(args):
     if command == "build":
         out = Path(option(args, "--out"))
         out.mkdir(parents=True, exist_ok=True)
-        (out / "index.html").write_text(f"<html>{deck.stem}</html>\n", encoding="utf-8")
+        page = f"<html>{deck.stem} cwd={Path.cwd().name}</html>\n"
+        (out / "index.html").write_text(page, encoding="utf-8")
     elif command == "export":
         pdf = b"%PDF-1.4\n" + text.encode("utf-8") + b"\n%%EOF\n"
         Path(option(args, "--output")).write_bytes(pdf)

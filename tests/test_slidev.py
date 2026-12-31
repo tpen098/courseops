@@ -210,3 +210,30 @@ def test_missing_playwright_or_node_is_a_tooling_failure(visual_course, tmp_path
     result = visual(root)
     assert result.exit_code is ExitCode.TOOLING
     assert "Node.js" in result.tooling
+
+
+def test_deck_in_a_subfolder_runs_from_that_folder(fixture_copy, fake_slidev):
+    root = fixture_copy("with-slides")
+    slides = root / "slides"
+    fake_slidev(slides)
+    theme = slides / "theme"
+    (theme / "public" / "images").mkdir(parents=True)
+    (theme / "public" / "images" / "logo.svg").write_text("<svg/>", encoding="utf-8")
+    (theme / "snippets").mkdir()
+    (theme / "snippets" / "hello.py").write_text("print('hi')\n", encoding="utf-8")
+    (theme / "day-01.md").write_text(
+        "---\ntheme: default\n---\n# Day 1\n\n"
+        "![Logo](/images/logo.svg)\n\n<<< @/snippets/hello.py\n",
+        encoding="utf-8",
+    )
+    manifest = root / "course.yaml"
+    manifest.write_text(
+        manifest.read_text(encoding="utf-8").replace("file: basics.md", "file: theme/day-01.md"),
+        encoding="utf-8",
+    )
+    code, payload = run_json("check", "--root", str(root))
+    assert code == 0, payload["diagnostics"]
+    result = build(root)
+    assert result.exit_code is ExitCode.OK, result.diagnostics
+    page = (root / "dist/presentations/basics/index.html").read_text(encoding="utf-8")
+    assert "day-01 cwd=theme" in page

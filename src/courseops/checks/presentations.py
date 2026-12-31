@@ -19,7 +19,7 @@ def _problem(path: Path, root: Path, project: Path | None = None) -> str | None:
     if not is_within(path, root):
         return "points outside the course"
     if project is not None and not is_within(path, project):
-        return "points outside the slides folder, which Slidev refuses"
+        return "points outside the deck's folder, which Slidev refuses"
     if not path.is_file():
         return "points to a file that does not exist"
     return None
@@ -88,10 +88,12 @@ def check_presentations(course: Course) -> Iterator[Diagnostic]:
             continue
         if not source.is_file():
             continue  # reported by the curriculum check
+        # Slidev's root for a deck is the folder of its entry file.
+        deck_root = source.parent
         seen = {source.resolve()}
         pending = [source]
         while pending and len(seen) <= _MAX_FILES:
-            for found in _scan(course, directory, deck.id, pending.pop(0)):
+            for found in _scan(course, deck_root, deck.id, pending.pop(0)):
                 if isinstance(found, Path):
                     if found.resolve() not in seen:
                         seen.add(found.resolve())
