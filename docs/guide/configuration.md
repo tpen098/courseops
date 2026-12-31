@@ -89,7 +89,7 @@ distribution:
 | `modules` | Yes | Module IDs in teaching order, at least one, no repeats |
 | `python.requires` | No | Python version the course needs, such as `">=3.12"` |
 | `python.command` | No | Interpreter command, default `["python"]`; for example `["uv", "run", "python"]` |
-| `presentations` | No | Slidev decks: `engine: slidev`, `directory` (default `slides`) and `decks`, each with an `id`, a `file` in the directory and the `modules` it covers |
+| `presentations` | No | Slidev decks: `engine: slidev`, `directory` (default `slides`), `with_clicks` (default `false`: a PDF page for every click step) and `decks`, each with an `id`, a `file` in the directory, the `modules` it covers and an optional `with_clicks` of its own |
 | `checks.warnings_as_errors` | No | Fail on warnings, like `--warnings-as-errors` |
 | `checks.ignore` | No | Suppressions, see below |
 | `distribution` | No | What students receive: extra root files, public tests, slide PDFs, `solutions: none` or `zip`, and the student repository as `owner/name` |

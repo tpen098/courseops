@@ -69,9 +69,13 @@ def produce(
             record["status"] = "skipped"
             continue
         target = target_dir / (f"{deck.id}.pdf" if kind == "pdf" else deck.id)
-        action = export_pdf if kind == "pdf" else build_site
         try:
-            output: Output = action(directory, deck.file, target)
+            if kind == "pdf":
+                output: Output = export_pdf(
+                    directory, deck.file, target, with_clicks=presentations.clicks(deck)
+                )
+            else:
+                output = build_site(directory, deck.file, target)
         except SlidevMissing as error:
             result.tooling = str(error)
             record["status"] = "skipped"

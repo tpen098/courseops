@@ -124,19 +124,26 @@ def build_site(
 
 
 def export_pdf(
-    directory: Path, deck_file: str, target: Path, timeout: float = DEFAULT_TIMEOUT
+    directory: Path,
+    deck_file: str,
+    target: Path,
+    timeout: float = DEFAULT_TIMEOUT,
+    with_clicks: bool = False,
 ) -> Output:
-    """Export one deck to ``target``, a PDF, replacing an earlier export."""
+    """Export one deck to ``target``, a PDF, replacing an earlier export.
+
+    With ``with_clicks`` every click step gets its own page, since a PDF has
+    no animation.
+    """
     command = slidev_command(directory)
     cwd, entry = deck_location(directory, deck_file)
     staging = (target.parent / f".{target.stem}.partial.pdf").resolve()
     staging.unlink(missing_ok=True)
     staging.parent.mkdir(parents=True, exist_ok=True)
-    error = _run(
-        [*command, "export", entry, "--format", "pdf", "--output", str(staging)],
-        cwd,
-        timeout,
-    )
+    arguments = [*command, "export", entry, "--format", "pdf", "--output", str(staging)]
+    if with_clicks:
+        arguments.append("--with-clicks")
+    error = _run(arguments, cwd, timeout)
     if error is None:
         if not staging.is_file() or staging.stat().st_size == 0:
             error = "the export finished but wrote no PDF"

@@ -57,12 +57,17 @@ class Deck(_Model):
     id: Slug
     file: RelPath
     modules: list[Slug] = []
+    with_clicks: bool | None = None  # None: use the presentations setting
 
 
 class Presentations(_Model):
     engine: Literal["slidev"]
     directory: RelPath = "slides"
+    with_clicks: bool = False  # PDFs get a page for every click step
     decks: list[Deck] = []
+
+    def clicks(self, deck: Deck) -> bool:
+        return self.with_clicks if deck.with_clicks is None else deck.with_clicks
 
     @model_validator(mode="after")
     def _unique_decks(self) -> Self:
