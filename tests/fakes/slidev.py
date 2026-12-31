@@ -3,6 +3,8 @@
 It understands ``build DECK --out DIR`` and ``export DECK --format pdf --output
 FILE``. A deck containing ``fake-slidev: fail`` fails like a broken deck, and
 one containing ``fake-slidev: empty`` exits cleanly without writing anything.
+A deck containing ``fake-slidev: reload`` fails its first export, as when Vite
+reloads the page mid-export, and works after that.
 """
 
 import sys
@@ -21,6 +23,11 @@ def main(args):
         return 1
     if "fake-slidev: empty" in text:
         return 0
+    marker = deck.with_name(f".{deck.name}.reloaded")
+    if command == "export" and "fake-slidev: reload" in text and not marker.exists():
+        marker.write_text("", encoding="utf-8")
+        print("[vite] new dependencies optimized, reloading page", file=sys.stderr)
+        return 1
     if command == "build":
         out = Path(option(args, "--out"))
         out.mkdir(parents=True, exist_ok=True)

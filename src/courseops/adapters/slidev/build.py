@@ -144,6 +144,11 @@ def export_pdf(
     if with_clicks:
         arguments.append("--with-clicks")
     error = _run(arguments, cwd, timeout)
+    if error is not None and not error.startswith("timed out"):
+        # Vite can find a dependency mid-export and reload the page, which
+        # stops the export. A second run starts with it already bundled.
+        staging.unlink(missing_ok=True)
+        error = _run(arguments, cwd, timeout)
     if error is None:
         if not staging.is_file() or staging.stat().st_size == 0:
             error = "the export finished but wrote no PDF"

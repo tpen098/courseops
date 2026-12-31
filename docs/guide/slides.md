@@ -75,7 +75,9 @@ cd slides && npm install   # @slidev/cli, plus playwright-chromium for PDFs
 
 Without that command the build exits with code 3. A deck that fails to build
 is reported as SL001 with the end of Slidev's output, and exits 1; decks with
-static problems are skipped.
+static problems are skipped. A PDF export that stops is run once more before
+it counts as failed, because Vite sometimes reloads the page mid-export when it
+finds a new dependency.
 
 ## Checking slides in a browser
 
