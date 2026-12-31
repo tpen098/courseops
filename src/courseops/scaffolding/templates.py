@@ -163,10 +163,14 @@ jobs:
           repository: ${{{{ steps.course.outputs.student_repo }}}}
           token: ${{{{ secrets.STUDENT_REPO_TOKEN }}}}
           path: student
+      # course export refuses a folder inside the course repository, and
+      # checkout only writes inside it, so move the student checkout out.
+      - name: Move the student repository out of the workspace
+        run: mv student "$RUNNER_TEMP/student"
       - name: Export and sync the student files
-        run: uvx --from "{source}" course export --to student
+        run: uvx --from "{source}" course export --to "$RUNNER_TEMP/student"
       - name: Open the delivery pull request
-        working-directory: student
+        working-directory: ${{{{ runner.temp }}}}/student
         env:
           GH_TOKEN: ${{{{ secrets.STUDENT_REPO_TOKEN }}}}
         run: |
