@@ -86,6 +86,18 @@ def _run(command: list[str], directory: Path, timeout: float) -> str | None:
     return None
 
 
+def deck_location(directory: Path, deck_file: str) -> tuple[Path, str]:
+    """Where Slidev runs for a deck, and the entry file it is given.
+
+    Slidev treats the folder of the entry file as the deck's root, which holds
+    its ``public/`` folder and is what ``@/`` means. A deck in a subfolder,
+    such as ``theme/day-01.md``, therefore runs from that subfolder, with the
+    Slidev command still taken from ``directory``.
+    """
+    path = directory / deck_file
+    return path.parent, path.name
+
+
 def _folder_size(folder: Path) -> int:
     return sum(p.stat().st_size for p in folder.rglob("*") if p.is_file())
 
@@ -95,10 +107,11 @@ def build_site(
 ) -> Output:
     """Build one deck as a static site into ``target``, replacing an earlier build."""
     command = slidev_command(directory)
-    staging = target.with_name(f".{target.name}.building")
+    cwd, entry = deck_location(directory, deck_file)
+    staging = (target.parent / f".{target.name}.building").resolve()
     shutil.rmtree(staging, ignore_errors=True)
     staging.parent.mkdir(parents=True, exist_ok=True)
-    error = _run([*command, "build", deck_file, "--out", str(staging)], directory, timeout)
+    error = _run([*command, "build", entry, "--out", str(staging)], cwd, timeout)
     index = staging / "index.html"
     if error is None and not (index.is_file() and index.stat().st_size > 0):
         error = "the build finished but wrote no index.html"
@@ -115,12 +128,13 @@ def export_pdf(
 ) -> Output:
     """Export one deck to ``target``, a PDF, replacing an earlier export."""
     command = slidev_command(directory)
-    staging = target.with_name(f".{target.stem}.partial.pdf")
+    cwd, entry = deck_location(directory, deck_file)
+    staging = (target.parent / f".{target.stem}.partial.pdf").resolve()
     staging.unlink(missing_ok=True)
     staging.parent.mkdir(parents=True, exist_ok=True)
     error = _run(
-        [*command, "export", deck_file, "--format", "pdf", "--output", str(staging)],
-        directory,
+        [*command, "export", entry, "--format", "pdf", "--output", str(staging)],
+        cwd,
         timeout,
     )
     if error is None:

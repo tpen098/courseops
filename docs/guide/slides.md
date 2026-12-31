@@ -13,21 +13,26 @@ presentations:
       modules: [basics]  # modules the deck covers
 ```
 
+A deck may sit in a subfolder of the Slidev project, such as
+`file: theme/day-01.md`. Slidev treats the folder of a deck's file as the
+deck's own root: it runs from there, `@/` and `/public` mean that folder, and
+the Slidev command still comes from `slides/node_modules`.
+
 ## What `course check` looks at
 
 Without running Slidev, `course check` follows each deck and the slide parts
 it imports, and reports (SL003) any that is missing:
 
 - slide parts: `src: ./parts/intro.md` in a slide's frontmatter, relative to
-  the file, or `src: /parts/intro.md` from the slides folder;
-- code snippets: `<<< @/snippets/hello.py`, where `@` is the slides folder.
+  the file, or `src: /parts/intro.md` from the deck's folder;
+- code snippets: `<<< @/snippets/hello.py`, where `@` is the deck's folder.
   Slidev refuses snippets outside that folder, so keep the files a deck shows
   under it;
-- images: `![Diagram](/images/diagram.svg)` from `slides/public/`, or a
-  relative path from the file.
+- images: `![Diagram](/images/diagram.svg)` from the deck folder's `public/`,
+  or a relative path from the file.
 
 Slide parts and images must stay inside the course, and snippets inside the
-slides folder. Dynamic expressions and
+deck's folder. Dynamic expressions and
 Vue components are not checked.
 
 ## Building and exporting
