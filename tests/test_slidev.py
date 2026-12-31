@@ -1,12 +1,14 @@
 """Slidev source scanning, deck checks, builds and PDF export."""
 
 import os
+import re
+import sys
 
 import pytest
 from cli import COURSES, run_json
 from conftest import install_fake
 
-from courseops.adapters.slidev.build import build_site, export_pdf
+from courseops.adapters.slidev.build import build_site, export_pdf, make_reproducible
 from courseops.adapters.slidev.sources import SourceReference, deck_references
 from courseops.building.runner import BuildOptions, run_build
 from courseops.models.result import ExitCode
@@ -281,3 +283,59 @@ def test_export_that_keeps_failing_reports_the_error(fixture_copy, fake_slidev):
     output = export_pdf(slides, "fails.md", root / "dist/presentations/fails.pdf")
     assert output.path is None
     assert "failed to parse fails.md" in output.error
+
+
+def test_exported_pdfs_are_reproducible(fixture_copy, fake_slidev):
+    root = fixture_copy("with-slides")
+    slides = root / "slides"
+    fake_slidev(slides)
+    target = root / "dist/presentations/basics.pdf"
+    target.parent.mkdir(parents=True)
+    first = export_pdf(slides, "basics.md", target)
+    data = target.read_bytes()
+    second = export_pdf(slides, "basics.md", target)
+    assert first.error is None and second.error is None
+    assert target.read_bytes() == data
+    assert b"/CreationDate (D:19800101000000+00'00')" in data
+    assert b"/ModDate (D:19800101000000)" in data
+    assert re.search(rb"/ID \[<0+><0+>\]", data)
+
+
+def test_make_reproducible_keeps_every_byte_offset():
+    raw = b"%PDF-1.7\n<< /CreationDate (D:20261231120000+08'00') >>\n/ID [<abc123><DEF456>]\n"
+    fixed = make_reproducible(raw)
+    assert len(fixed) == len(raw)
+    assert (
+        fixed
+        == b"%PDF-1.7\n<< /CreationDate (D:19800101000000+08'00') >>\n/ID [<000000><000000>]\n"
+    )
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the fake qpdf is a shell script")
+@pytest.mark.parametrize(
+    ("behaviour", "shrinks"), [("smaller", True), ("larger", False), ("fail", False)]
+)
+def test_qpdf_shrinks_the_pdf_only_when_it_helps(
+    fixture_copy, fake_slidev, tmp_path, monkeypatch, behaviour, shrinks
+):
+    root = fixture_copy("with-slides")
+    slides = root / "slides"
+    fake_slidev(slides)
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    body = {
+        "smaller": 'printf "%%PDF-small" > "$last"',
+        "larger": 'head -c 100000 /dev/zero > "$last"',
+        "fail": "exit 2",
+    }[behaviour]
+    qpdf = tools / "qpdf"
+    qpdf.write_text(f"#!/bin/sh\nfor last; do :; done\n{body}\n", encoding="utf-8")
+    qpdf.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tools}{os.pathsep}{os.environ['PATH']}")
+    target = root / "dist/presentations/basics.pdf"
+    target.parent.mkdir(parents=True)
+    output = export_pdf(slides, "basics.md", target)
+    assert output.error is None
+    assert (target.read_bytes() == b"%PDF-small") is shrinks
+    assert target.read_bytes().startswith(b"%PDF-")
+    assert sorted(p.name for p in target.parent.iterdir()) == ["basics.pdf"]

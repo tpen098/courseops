@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +24,10 @@ _TAIL_LINES = 15
 _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 _STACK = re.compile(r"^\s+at\s")
 _ERROR = re.compile(r"\berror\b", re.IGNORECASE)
+_PDF_DATE = re.compile(rb"(/(?:CreationDate|ModDate)\s*\(D:)(\d{4,14})")
+_PDF_ID = re.compile(rb"(/ID\s*\[\s*<)([0-9A-Fa-f]+)(>\s*<)([0-9A-Fa-f]+)(>)")
+_FIXED_DATE = b"19800101000000"
+QPDF_TIMEOUT = 300.0
 
 
 class SlidevMissing(Exception):
@@ -123,6 +128,59 @@ def build_site(
     return Output(target, _folder_size(target))
 
 
+def make_reproducible(data: bytes) -> bytes:
+    """Fix the dates and file ID a PDF writer stamps, keeping every byte offset.
+
+    Each value is replaced by one of the same length, so the cross-reference
+    table stays valid, and the same deck gives the same bytes on every export.
+    """
+    data = _PDF_DATE.sub(lambda m: m.group(1) + _FIXED_DATE[: len(m.group(2))], data)
+    return _PDF_ID.sub(
+        lambda m: (
+            m.group(1) + b"0" * len(m.group(2)) + m.group(3) + b"0" * len(m.group(4)) + m.group(5)
+        ),
+        data,
+    )
+
+
+def _shrink(path: Path) -> None:
+    """Rewrite the PDF smaller with qpdf when it is installed; lossless, else unchanged.
+
+    qpdf packs objects into streams and recompresses them. Text stays
+    selectable and pages look the same. A failed or larger result is dropped.
+    """
+    qpdf = shutil.which("qpdf")
+    if qpdf is None:
+        return
+    small = path.with_name(path.stem + ".small.pdf")  # qpdf profiles may only allow .pdf
+    try:
+        done = subprocess.run(
+            [
+                qpdf,
+                "--deterministic-id",
+                "--object-streams=generate",
+                "--compression-level=9",
+                "--recompress-flate",
+                str(path),
+                str(small),
+            ],
+            capture_output=True,
+            timeout=QPDF_TIMEOUT,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        small.unlink(missing_ok=True)
+        return
+    # qpdf exits 3 for warnings with a usable file.
+    if (
+        done.returncode in (0, 3)
+        and small.is_file()
+        and 0 < small.stat().st_size < path.stat().st_size
+    ):
+        os.replace(small, path)
+    small.unlink(missing_ok=True)
+
+
 def export_pdf(
     directory: Path,
     deck_file: str,
@@ -133,7 +191,8 @@ def export_pdf(
     """Export one deck to ``target``, a PDF, replacing an earlier export.
 
     With ``with_clicks`` every click step gets its own page, since a PDF has
-    no animation.
+    no animation. The PDF's dates and ID are fixed, so an unchanged deck
+    exports to the same bytes, and qpdf shrinks it when it is installed.
     """
     command = slidev_command(directory)
     cwd, entry = deck_location(directory, deck_file)
@@ -159,5 +218,7 @@ def export_pdf(
     if error is not None:
         staging.unlink(missing_ok=True)
         return Output(None, error=error)
+    staging.write_bytes(make_reproducible(staging.read_bytes()))
+    _shrink(staging)
     os.replace(staging, target)
     return Output(target, target.stat().st_size)

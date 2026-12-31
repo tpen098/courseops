@@ -8,6 +8,7 @@ reloads the page mid-export, and works after that.
 """
 
 import sys
+import time
 from pathlib import Path
 
 
@@ -35,7 +36,13 @@ def main(args):
         (out / "index.html").write_text(page, encoding="utf-8")
     elif command == "export":
         clicks = b"\n%with-clicks" if "--with-clicks" in args else b""
-        pdf = b"%PDF-1.4\n" + text.encode("utf-8") + clicks + b"\n%%EOF\n"
+        # Like Chromium, stamp the time of the export and a fresh file ID.
+        stamp = time.strftime("%Y%m%d%H%M%S").encode() + f"{time.time_ns() % 997:03d}".encode()
+        info = (
+            b"\n<< /CreationDate (D:" + stamp[:14] + b"+00'00') /ModDate (D:" + stamp[:14] + b") >>"
+        )
+        ident = b"\n/ID [<" + stamp.hex().encode() + b"><" + stamp.hex().encode() + b">]"
+        pdf = b"%PDF-1.4\n" + text.encode("utf-8") + clicks + info + ident + b"\n%%EOF\n"
         Path(option(args, "--output")).write_bytes(pdf)
     else:
         print(f"unknown command {command}", file=sys.stderr)
