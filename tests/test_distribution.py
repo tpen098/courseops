@@ -73,13 +73,14 @@ def test_private_material_never_ships_and_risky_files_are_flagged(fixture_copy):
     assert (root / "dist/old-student.zip").read_bytes() == b"old"
 
 
-def test_solution_archive_holds_exactly_the_declared_solutions(fixture_copy):
+def test_solution_archive_holds_the_declared_solutions_and_their_data(fixture_copy):
     root = fixture_copy("student-export")
     (root / "modules/basics/solutions/draft.py").write_text("x = 1\n", encoding="utf-8")
+    (root / "modules/basics/solutions/server.key").write_text("secret\n", encoding="utf-8")
     assert export(root).exit_code is ExitCode.OK
     data = archive_files(root)["modules/basics/solution.zip"]
     with zipfile.ZipFile(io.BytesIO(data)) as inner:
-        assert inner.namelist() == ["double.py", "triple.py"]
+        assert inner.namelist() == ["data/numbers.csv", "double.py", "triple.py"]
         source = root / "modules/basics/solutions/double.py"
         assert inner.read("double.py") == source.read_bytes()
     assert result_notices(root) == ["solutions will be shipped: distribution.solutions is 'zip'"]

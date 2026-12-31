@@ -19,7 +19,7 @@ from typing import Any
 
 from ..discovery.inventory import Course, Module
 from ..storage.solutions import SOLUTIONS_DIR, StorageError, open_solutions
-from .selection import INDEX, Entry
+from .selection import INDEX, Entry, banned_reason
 
 FIXED_DATE = (1980, 1, 1, 0, 0, 0)
 MANIFEST_SCHEMA_VERSION = 1
@@ -42,8 +42,11 @@ def zip_bytes(files: Iterable[tuple[str, bytes]]) -> bytes:
 def solution_archive(course: Course, module: Module) -> bytes | None:
     """Build a module's student ``solution.zip`` from its declared solutions.
 
-    Entries are relative to the solutions folder. Returns None when the module
-    declares no solutions. Raises :class:`StorageError` when they cannot be read.
+    Entries are relative to the solutions folder. Files in the solutions that
+    no exercise declares ship too when they are not Python, such as the data a
+    solution reads; undeclared Python files, such as drafts, stay out. Returns
+    None when the module declares no solutions. Raises :class:`StorageError`
+    when they cannot be read.
     """
     if module.manifest is None:
         return None
@@ -53,13 +56,25 @@ def solution_archive(course: Course, module: Module) -> bytes | None:
     store = open_solutions(course.root / module.path)
     files: dict[str, bytes] = {}
     with tempfile.TemporaryDirectory() as temporary:
-        staging = Path(temporary)
+        staging = Path(temporary) / "declared"
         for manifest_path in declared:
             logical = manifest_path.rstrip("/").removeprefix(SOLUTIONS_DIR + "/")
             store.stage(manifest_path, staging / logical)
         for path in sorted(staging.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts:
                 files[path.relative_to(staging).as_posix()] = path.read_bytes()
+        everything = Path(temporary) / "all"
+        store.stage_all(everything)
+        for path in sorted(everything.rglob("*")):
+            name = path.relative_to(everything).as_posix()
+            if (
+                path.is_file()
+                and name not in files
+                and path.suffix != ".py"
+                and "__pycache__" not in path.parts
+                and banned_reason(path.name) is None
+            ):
+                files[name] = path.read_bytes()
     if not files:
         raise StorageError(f"the solutions of '{module.id}' contain no files")
     return zip_bytes(files.items())

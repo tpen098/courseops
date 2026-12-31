@@ -26,7 +26,9 @@ course export --dry-run          # list what would ship; write nothing
   `distribution.include_pdfs` is on (the default).
 - With `distribution.solutions: zip`, one `solution.zip` per module that has
   solutions, built from the declared solutions whether you keep them in a
-  folder or a ZIP. It discourages browsing; it is not a security measure.
+  folder or a ZIP. Other files in the solutions ship with them when they are
+  not Python, such as the data a solution reads; undeclared Python files, such
+  as drafts, stay out. It discourages browsing; it is not a security measure.
   Every export says when solutions ship.
 
 The root `README.md` is the students' own README, so it may link to the
