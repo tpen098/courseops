@@ -81,11 +81,13 @@ finds a new dependency.
 
 ## Reproducible PDFs
 
-An exported PDF carries no export date or random ID: both are fixed, so a
-deck that did not change exports to the same bytes and a student repository
-sync leaves its PDF alone. When `qpdf` is installed, each PDF is also
-rewritten smaller without losing anything: text stays selectable and pages
-look the same. The delivery workflow that `course init` writes installs it.
+Install `qpdf` to make exported PDFs reproducible and smaller. Slidev's PDFs
+carry the export time and a random ID; with qpdf both are fixed, so a deck
+that did not change exports to the same bytes and a student repository sync
+leaves its PDF alone. qpdf also packs each file smaller without losing
+anything: text stays selectable and pages look the same. Without qpdf, a PDF
+keeps its export time. The delivery workflow that `course init` writes
+installs qpdf.
 
 ## Checking slides in a browser
 

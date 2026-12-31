@@ -311,31 +311,39 @@ def test_make_reproducible_keeps_every_byte_offset():
     )
 
 
+FAKE_QPDF = """#!/bin/sh
+for last; do :; done
+for arg; do [ "$arg" = "$last" ] && break; input="$arg"; done
+if [ "$1" = "--object-streams=disable" ]; then
+    [ "$FAIL" = first ] && exit 2
+    cp "$input" "$last"
+else
+    [ "$FAIL" = second ] && exit 2
+    { cat "$input"; printf '%%packed'; } > "$last"
+fi
+"""
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="the fake qpdf is a shell script")
-@pytest.mark.parametrize(
-    ("behaviour", "shrinks"), [("smaller", True), ("larger", False), ("fail", False)]
-)
-def test_qpdf_shrinks_the_pdf_only_when_it_helps(
-    fixture_copy, fake_slidev, tmp_path, monkeypatch, behaviour, shrinks
+@pytest.mark.parametrize("fail", ["", "first", "second"])
+def test_qpdf_unpacks_fixes_and_packs_the_pdf(
+    fixture_copy, fake_slidev, tmp_path, monkeypatch, fail
 ):
     root = fixture_copy("with-slides")
     slides = root / "slides"
     fake_slidev(slides)
     tools = tmp_path / "bin"
     tools.mkdir()
-    body = {
-        "smaller": 'printf "%%PDF-small" > "$last"',
-        "larger": 'head -c 100000 /dev/zero > "$last"',
-        "fail": "exit 2",
-    }[behaviour]
-    qpdf = tools / "qpdf"
-    qpdf.write_text(f"#!/bin/sh\nfor last; do :; done\n{body}\n", encoding="utf-8")
-    qpdf.chmod(0o755)
+    (tools / "qpdf").write_text(FAKE_QPDF, encoding="utf-8")
+    (tools / "qpdf").chmod(0o755)
     monkeypatch.setenv("PATH", f"{tools}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("FAIL", fail)
     target = root / "dist/presentations/basics.pdf"
     target.parent.mkdir(parents=True)
     output = export_pdf(slides, "basics.md", target)
     assert output.error is None
-    assert (target.read_bytes() == b"%PDF-small") is shrinks
-    assert target.read_bytes().startswith(b"%PDF-")
+    data = target.read_bytes()
+    assert data.startswith(b"%PDF-")
+    assert b"/CreationDate (D:19800101000000+00'00')" in data
+    assert data.endswith(b"%packed") is (fail == "")
     assert sorted(p.name for p in target.parent.iterdir()) == ["basics.pdf"]
