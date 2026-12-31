@@ -59,6 +59,7 @@ jobs:
           cd "$RUNNER_TEMP/with-slides/slides"
           npm install --no-audit --no-fund @slidev/cli @slidev/theme-default playwright-chromium
           npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends qpdf
       - name: Build, check and export real decks
         run: uv run pytest -ra tests/test_slides_e2e.py
         env:

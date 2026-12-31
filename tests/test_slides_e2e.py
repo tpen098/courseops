@@ -86,3 +86,13 @@ def test_pdf_export_writes_a_nonempty_pdf(course):
     assert pdfs["basics"]["status"] == "built", [d.message for d in result.diagnostics]
     pdf = course / "dist/presentations/basics.pdf"
     assert pdf.read_bytes().startswith(b"%PDF-") and pdf.stat().st_size > 1000
+
+
+def test_an_unchanged_deck_exports_to_the_same_bytes(course):
+    pdf = course / "dist/presentations/basics.pdf"
+    exported = []
+    for _ in range(2):
+        result = run_export(ExportOptions(root=course, kind="slides"))
+        assert result.exit_code is ExitCode.OK, [d.message for d in result.diagnostics]
+        exported.append(pdf.read_bytes())
+    assert exported[0] == exported[1]
