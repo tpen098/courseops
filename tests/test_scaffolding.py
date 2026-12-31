@@ -106,13 +106,3 @@ def test_checks_workflow_installs_root_and_module_requirements(tmp_path):
         "-m pip install -r requirements.txt",
         "-m pip install -r modules/01-introduction/requirements.txt",
     ]
-
-
-def test_delivery_workflow_syncs_outside_the_course_repository(tmp_path):
-    root = tmp_path / "course"
-    init_course(root)
-    workflow = (root / ".github/workflows/delivery.yml").read_text(encoding="utf-8")
-    assert 'mv student "$RUNNER_TEMP/student"' in workflow
-    assert 'course export --to "$RUNNER_TEMP/student"' in workflow
-    assert "working-directory: ${{ runner.temp }}/student" in workflow
-    assert "--to student\n" not in workflow

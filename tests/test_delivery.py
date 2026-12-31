@@ -23,7 +23,17 @@ def test_runs_on_push_to_main_and_skips_slide_steps_without_presentations():
     assert WORKFLOW[True]["push"]["branches"] == ["main"]  # YAML reads "on" as True
     for name in ("actions/setup-node@v5", "Install the slide tooling"):
         assert STEPS[name]["if"] == "steps.course.outputs.slides == 'true'"
-    assert "course export --to student" in STEPS["Export and sync the student files"]["run"]
+    # course export refuses a target inside the course, so the checkout moves out first
+    assert STEPS["Move the student repository out of the workspace"]["run"] == (
+        'mv student "$RUNNER_TEMP/student"'
+    )
+    assert (
+        'course export --to "$RUNNER_TEMP/student"'
+        in (STEPS["Export and sync the student files"]["run"])
+    )
+    assert STEPS["Open the delivery pull request"]["working-directory"] == (
+        "${{ runner.temp }}/student"
+    )
 
 
 @pytest.mark.parametrize(
