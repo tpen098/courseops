@@ -320,7 +320,7 @@ def publish(
     ] = None,
     author_repo: Annotated[
         str | None,
-        typer.Option("--author-repo", help="Authoring repository name. Default: <id>-slides."),
+        typer.Option("--author-repo", help="Authoring repository name. Default: <id>-source."),
     ] = None,
     student_repo: Annotated[
         str | None,

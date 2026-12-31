@@ -14,7 +14,7 @@ course init my-course --publish          # scaffold, then publish
 
 By default it creates:
 
-- `<course-id>-slides`, private, from the course folder: everything,
+- `<course-id>-source`, private, from the course folder: everything,
   including slides, solutions and private tests;
 - `<course-id>`, public, holding the student export, the same files that
   `course export --to` syncs.
@@ -45,5 +45,5 @@ access to contents and pull requests on the student repository, then store it
 in the authoring repository:
 
 ```bash
-gh secret set STUDENT_REPO_TOKEN --repo owner/my-course-slides
+gh secret set STUDENT_REPO_TOKEN --repo owner/my-course-source
 ```
