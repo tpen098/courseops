@@ -26,8 +26,9 @@ from students or anyone you do not trust.
 
 The tool never installs anything. Before running `course test`, prepare the
 Python environment the course uses, with its dependencies from the root
-`requirements.txt` or `pyproject.toml`, and with pytest when the course has
-exercises or `pytest` examples. Without pytest there, `course test` exits with
+`requirements.txt` or `pyproject.toml` and from each module's own
+`requirements.txt`, and with pytest when the course has exercises or `pytest`
+examples. All modules share that one environment. Without pytest there, `course test` exits with
 code 3. The `course` tool itself does not need to be installed in that
 environment.
 
