@@ -83,7 +83,9 @@ jobs:
       - name: Install the course's Python dependencies
         run: |
           python -m pip install pytest
-          if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+          for file in requirements.txt modules/*/requirements.txt; do
+            if [ -f "$file" ]; then python -m pip install -r "$file"; fi
+          done
       - name: Run examples and assess solutions
         run: uvx --from "{source}" course test
 """
