@@ -261,3 +261,23 @@ def test_with_clicks_gives_every_click_step_a_page(fixture_copy, fake_slidev):
     )
     assert run_build(BuildOptions(root=root), kind="pdf").exit_code is ExitCode.OK
     assert b"%with-clicks" not in pdf.read_bytes()
+
+
+def test_export_runs_once_more_when_the_first_run_stops(fixture_copy, fake_slidev):
+    root = fixture_copy("with-slides")
+    slides = root / "slides"
+    fake_slidev(slides)
+    deck = slides / "basics.md"
+    deck.write_text(deck.read_text(encoding="utf-8") + "\n<!-- fake-slidev: reload -->\n", "utf-8")
+    output = export_pdf(slides, "basics.md", root / "dist/presentations/basics.pdf")
+    assert output.error is None
+    assert output.path.read_bytes().startswith(b"%PDF-")
+
+
+def test_export_that_keeps_failing_reports_the_error(fixture_copy, fake_slidev):
+    root = fixture_copy("broken-slides")
+    slides = root / "slides"
+    fake_slidev(slides)
+    output = export_pdf(slides, "fails.md", root / "dist/presentations/fails.pdf")
+    assert output.path is None
+    assert "failed to parse fails.md" in output.error
