@@ -35,6 +35,24 @@ Slide parts and images must stay inside the course, and snippets inside the
 deck's folder. Dynamic expressions and
 Vue components are not checked.
 
+## Click steps in PDFs
+
+A PDF has no animation, so by default each slide is one page in its final
+state. Set `with_clicks: true` under `presentations` to give every click step
+its own page, or set it on one deck to override the course setting:
+
+```yaml
+presentations:
+  engine: slidev
+  with_clicks: true
+  decks:
+    - id: day-1
+      file: day-01.md
+    - id: reference
+      file: reference.md
+      with_clicks: false   # this deck stays one page per slide
+```
+
 ## Building and exporting
 
 ```bash

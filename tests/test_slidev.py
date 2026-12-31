@@ -237,3 +237,27 @@ def test_deck_in_a_subfolder_runs_from_that_folder(fixture_copy, fake_slidev):
     assert result.exit_code is ExitCode.OK, result.diagnostics
     page = (root / "dist/presentations/basics/index.html").read_text(encoding="utf-8")
     assert "day-01 cwd=theme" in page
+
+
+def test_with_clicks_gives_every_click_step_a_page(fixture_copy, fake_slidev):
+    from courseops.building.runner import BuildOptions, run_build
+
+    root = fixture_copy("with-slides")
+    fake_slidev(root / "slides")
+    pdf = root / "dist/presentations/basics.pdf"
+    assert run_build(BuildOptions(root=root), kind="pdf").exit_code is ExitCode.OK
+    assert b"%with-clicks" not in pdf.read_bytes()
+    manifest = root / "course.yaml"
+    text = manifest.read_text(encoding="utf-8")
+    manifest.write_text(
+        text.replace("  directory: slides\n", "  directory: slides\n  with_clicks: true\n")
+    )
+    assert run_build(BuildOptions(root=root), kind="pdf").exit_code is ExitCode.OK
+    assert b"%with-clicks" in pdf.read_bytes()
+    manifest.write_text(
+        manifest.read_text(encoding="utf-8").replace(
+            "      file: basics.md\n", "      file: basics.md\n      with_clicks: false\n"
+        )
+    )
+    assert run_build(BuildOptions(root=root), kind="pdf").exit_code is ExitCode.OK
+    assert b"%with-clicks" not in pdf.read_bytes()

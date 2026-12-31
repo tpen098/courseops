@@ -27,7 +27,8 @@ def main(args):
         page = f"<html>{deck.stem} cwd={Path.cwd().name}</html>\n"
         (out / "index.html").write_text(page, encoding="utf-8")
     elif command == "export":
-        pdf = b"%PDF-1.4\n" + text.encode("utf-8") + b"\n%%EOF\n"
+        clicks = b"\n%with-clicks" if "--with-clicks" in args else b""
+        pdf = b"%PDF-1.4\n" + text.encode("utf-8") + clicks + b"\n%%EOF\n"
         Path(option(args, "--output")).write_bytes(pdf)
     else:
         print(f"unknown command {command}", file=sys.stderr)
