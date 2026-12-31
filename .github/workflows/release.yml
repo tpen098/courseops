@@ -28,7 +28,10 @@ jobs:
         run: |
           tag="${{ github.event.release.tag_name || inputs.tag }}"
           version="$(uv version --short)"
-          test "$tag" = "v$version" || { echo "tag $tag does not match version $version"; exit 1; }
+          if [ "$tag" != "v$version" ]; then
+            echo "::error::Tag $tag is on a commit whose version is $version. Merge the version bump first, then move the tag to it and run this workflow by hand: see Releasing in CONTRIBUTING.md."
+            exit 1
+          fi
       - run: uv build
       - uses: actions/upload-artifact@v5
         with:

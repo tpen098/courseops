@@ -92,3 +92,24 @@ filtering, subprocesses and timeouts are not a sandbox.
   Coverage percentage alone is not the goal.
 - JSON snapshots are contract tests: stable ordering, no timestamps or
   durations in comparisons.
+
+## Releasing
+
+The Release workflow publishes to PyPI when a GitHub release is published. It
+builds the commit the tag points at and stops if the tag does not match the
+version in `pyproject.toml`, so the order matters:
+
+1. Merge a pull request that sets the new version (`uv version X.Y.Z`, which
+   updates `pyproject.toml` and `uv.lock`) and wait for its CI to pass.
+2. Check that `main` has the new version: `git pull && uv version --short`.
+3. Publish a GitHub release with tag `vX.Y.Z`, targeting `main`.
+
+If the release was created too early and the run stopped on the version
+check, nothing was published. Move the tag to the bumped commit and run the
+workflow by hand:
+
+```bash
+git fetch origin && git tag -f vX.Y.Z origin/main && git push -f origin vX.Y.Z
+```
+
+Then Actions → Release → Run workflow with tag `vX.Y.Z`.
