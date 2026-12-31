@@ -197,10 +197,11 @@ def _module_findings(root: Path, module: LegacyModule, report: Report) -> None:
     _solutions(root, folder, target, report)
     requirements = folder / "requirements.txt"
     if requirements.is_file():
-        report.manual.append(
+        report.translations.append(
             {
                 "path": requirements.relative_to(root).as_posix(),
-                "what": "move these dependencies to the root requirements file",
+                "to": "the module's own requirements.txt",
+                "why": "students receive it and the checks workflow installs it",
             }
         )
 

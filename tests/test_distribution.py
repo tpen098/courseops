@@ -63,6 +63,7 @@ def test_private_material_never_ships_and_risky_files_are_flagged(fixture_copy):
     assert "modules/basics/tests/test_double.py" in files  # public and enabled
     assert "modules/basics/tests/test_triple.py" not in files  # private
     assert "pyproject.toml" in files
+    assert files["modules/basics/requirements.txt"].startswith(b"# The basics module")
     for private in ["course.yaml", "instructor-notes.txt", "modules/basics/module.yaml"]:
         assert private not in files
     assert not [p for p in files if "solutions/" in p or p.startswith((".git", "dist"))]

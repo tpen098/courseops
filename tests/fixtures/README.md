@@ -13,7 +13,7 @@ toolkit's `candidate` fixture.
 | `with-slides` | Yes | Optional Slidev deck with an imported part file, a code snippet import and an image | None |
 | `zip-solutions` | Yes | Canonical `solution.zip` with a nested helper module | None |
 | `advanced-patterns` | Yes | Less common patterns: `pytest` examples with and without `expect_failures`, a folder exercise whose tests import the package, a `write-tests` exercise, opt-in student solution archives | None |
-| `student-export` | Yes | Public and private tests with public tests enabled, opt-in solution archives, an extra root file, an environment file and a key file in student folders, a root file that is not listed | None |
+| `student-export` | Yes | Public and private tests with public tests enabled, opt-in solution archives, an extra root file, a module's own `requirements.txt`, an environment file and a key file in student folders, a root file that is not listed | None |
 | `numbered-modules` | Yes, with warnings | Optional order prefixes with `-` and `_`, IDs without the prefix, prefixes that disagree with manifest order | ST005 |
 | `duplicate-module-ids` | No | Two folders that resolve to the same module ID | ST004 |
 | `missing-module` | No | Declared module without a directory, undeclared module directory | ST001, ST002 |

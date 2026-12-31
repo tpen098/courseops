@@ -3,7 +3,8 @@
 Rules, in order:
 
 - the root ``README.md`` and each ``distribution.include_root`` path;
-- each declared module's ``notes/``, ``exercises/`` and ``assets/`` folders;
+- each declared module's ``notes/``, ``exercises/`` and ``assets/`` folders,
+  and its own ``requirements.txt``;
 - an exercise's tests, only when the exercise sets ``public_tests`` and the
   course sets ``distribution.include_public_tests``;
 - generated files: the course index, slide PDFs and, with
@@ -25,6 +26,7 @@ from ..discovery.inventory import MODULE_MANIFEST, ROOT_MANIFEST, Course, Module
 from ..discovery.paths import PathEscapeError, is_within, resolve_within, to_posix
 
 STUDENT_FOLDERS = ("notes", "exercises", "assets")
+MODULE_FILES = ("requirements.txt",)
 README = "README.md"
 INDEX = "CONTENTS.md"
 PDF_FOLDER = "slides"
@@ -182,6 +184,10 @@ def select_files(course: Course) -> Selection:
             path = base / folder
             if path.exists() or path.is_symlink():
                 _add_tree(path, course.root, folder, selection)
+        for name in MODULE_FILES:
+            path = base / name
+            if path.exists() or path.is_symlink():
+                _add_tree(path, course.root, "module file", selection)
         _public_tests(course, module, selection)
     unique: dict[str, Entry] = {}
     for entry in selection.entries:

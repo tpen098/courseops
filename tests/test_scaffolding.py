@@ -1,5 +1,9 @@
 """``course init`` and ``course add``: generated courses pass, nothing is overwritten."""
 
+import subprocess
+import sys
+import textwrap
+
 import pytest
 
 from courseops.checks.runner import CheckOptions, run_check
@@ -82,3 +86,23 @@ def test_add_refuses_existing_folder_and_flow_lists(tmp_path):
     with pytest.raises(ScaffoldError, match="one line"):
         add_module(root, "functions")
     assert not (root / "modules" / "functions").exists()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the workflow step runs in bash on Linux")
+def test_checks_workflow_installs_root_and_module_requirements(tmp_path):
+    root = tmp_path / "course"
+    init_course(root)
+    workflow = (root / ".github/workflows/checks.yml").read_text(encoding="utf-8")
+    step = workflow.split("- name: Install the course's Python dependencies")[1]
+    script = step.split("run: |\n", 1)[1].split("\n      - name:")[0]
+    (root / "requirements.txt").write_text("flask\n", encoding="utf-8")
+    (root / "modules/01-introduction").mkdir(parents=True, exist_ok=True)
+    (root / "modules/01-introduction/requirements.txt").write_text("requests\n", encoding="utf-8")
+    log = tmp_path / "pip.log"
+    stub = f'python() {{ echo "$*" >> "{log}"; }}\n'
+    subprocess.run(["bash", "-euc", stub + textwrap.dedent(script)], cwd=root, check=True)
+    assert log.read_text(encoding="utf-8").splitlines() == [
+        "-m pip install pytest",
+        "-m pip install -r requirements.txt",
+        "-m pip install -r modules/01-introduction/requirements.txt",
+    ]
