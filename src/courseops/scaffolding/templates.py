@@ -157,6 +157,7 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends qpdf
       - uses: actions/checkout@v7
         with:
           repository: ${{{{ steps.course.outputs.student_repo }}}}

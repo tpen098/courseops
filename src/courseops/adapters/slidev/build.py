@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +24,10 @@ _TAIL_LINES = 15
 _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 _STACK = re.compile(r"^\s+at\s")
 _ERROR = re.compile(r"\berror\b", re.IGNORECASE)
+_PDF_DATE = re.compile(rb"(/(?:CreationDate|ModDate)\s*\(D:)(\d{4,14})")
+_PDF_ID = re.compile(rb"(/ID\s*\[\s*<)([0-9A-Fa-f]+)(>\s*<)([0-9A-Fa-f]+)(>)")
+_FIXED_DATE = b"19800101000000"
+QPDF_TIMEOUT = 300.0
 
 
 class SlidevMissing(Exception):
@@ -123,6 +128,65 @@ def build_site(
     return Output(target, _folder_size(target))
 
 
+def make_reproducible(data: bytes) -> bytes:
+    """Fix the dates and file ID a PDF writer stamps, keeping every byte offset.
+
+    Each value is replaced by one of the same length, so the cross-reference
+    table stays valid, and the same deck gives the same bytes on every export.
+    """
+    data = _PDF_DATE.sub(lambda m: m.group(1) + _FIXED_DATE[: len(m.group(2))], data)
+    return _PDF_ID.sub(
+        lambda m: (
+            m.group(1) + b"0" * len(m.group(2)) + m.group(3) + b"0" * len(m.group(4)) + m.group(5)
+        ),
+        data,
+    )
+
+
+def _qpdf(qpdf: str, arguments: list[str]) -> bool:
+    try:
+        done = subprocess.run(
+            [qpdf, *arguments], capture_output=True, timeout=QPDF_TIMEOUT, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.returncode in (0, 3)  # 3: warnings, with a usable file
+
+
+def _rewrite(path: Path) -> None:
+    """Make the PDF reproducible and smaller with qpdf, when it is installed.
+
+    Slidev's PDF writer keeps the export date in a compressed object stream,
+    so qpdf first writes the objects out plainly, the dates are fixed there,
+    and qpdf packs it again with an ID taken from the content. The pass is
+    lossless: text stays selectable and pages look the same. If a step fails,
+    the export is kept as it was.
+    """
+    qpdf = shutil.which("qpdf")
+    if qpdf is None:
+        return
+    # Ubuntu's AppArmor profile for qpdf only lets it write files named .pdf.
+    plain = path.with_name(path.stem + ".plain.pdf")
+    packed = path.with_name(path.stem + ".packed.pdf")
+    try:
+        if not _qpdf(qpdf, ["--object-streams=disable", str(path), str(plain)]):
+            return
+        plain.write_bytes(make_reproducible(plain.read_bytes()))
+        arguments = [
+            "--deterministic-id",
+            "--object-streams=generate",
+            "--compression-level=9",
+            "--recompress-flate",
+            str(plain),
+            str(packed),
+        ]
+        if _qpdf(qpdf, arguments) and packed.is_file() and packed.stat().st_size > 0:
+            os.replace(packed, path)
+    finally:
+        plain.unlink(missing_ok=True)
+        packed.unlink(missing_ok=True)
+
+
 def export_pdf(
     directory: Path,
     deck_file: str,
@@ -133,7 +197,9 @@ def export_pdf(
     """Export one deck to ``target``, a PDF, replacing an earlier export.
 
     With ``with_clicks`` every click step gets its own page, since a PDF has
-    no animation.
+    no animation. When qpdf is installed, the PDF's dates and ID are fixed,
+    so an unchanged deck exports to the same bytes, and the file is packed
+    smaller; without it, only dates written outside compressed streams are.
     """
     command = slidev_command(directory)
     cwd, entry = deck_location(directory, deck_file)
@@ -159,5 +225,7 @@ def export_pdf(
     if error is not None:
         staging.unlink(missing_ok=True)
         return Output(None, error=error)
+    staging.write_bytes(make_reproducible(staging.read_bytes()))
+    _rewrite(staging)
     os.replace(staging, target)
     return Output(target, target.stat().st_size)
