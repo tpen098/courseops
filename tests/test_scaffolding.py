@@ -102,7 +102,15 @@ def test_checks_workflow_installs_root_and_module_requirements(tmp_path):
     stub = f'python() {{ echo "$*" >> "{log}"; }}\n'
     subprocess.run(["bash", "-euc", stub + textwrap.dedent(script)], cwd=root, check=True)
     assert log.read_text(encoding="utf-8").splitlines() == [
-        "-m pip install pytest",
+        "-m pip install pytest courseops",
         "-m pip install -r requirements.txt",
         "-m pip install -r modules/01-introduction/requirements.txt",
     ]
+
+
+def test_checks_workflow_tests_with_the_python_that_has_the_packages(tmp_path):
+    root = tmp_path / "course"
+    init_course(root)
+    workflow = (root / ".github/workflows/checks.yml").read_text(encoding="utf-8")
+    step = workflow.split("- name: Run examples and assess solutions")[1]
+    assert step.split("\n")[1].strip() == "run: course test"

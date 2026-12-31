@@ -82,12 +82,14 @@ jobs:
           python-version: "3.12"
       - name: Install the course's Python dependencies
         run: |
-          python -m pip install pytest
+          python -m pip install pytest "{source}"
           for file in requirements.txt modules/*/requirements.txt; do
             if [ -f "$file" ]; then python -m pip install -r "$file"; fi
           done
+      # course test runs the first python on PATH. uvx would put its own
+      # environment first, without pytest or the course's packages.
       - name: Run examples and assess solutions
-        run: uvx --from "{source}" course test
+        run: course test
 """
 
 MODULE_YAML = """\
