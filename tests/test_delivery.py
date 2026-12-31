@@ -132,3 +132,16 @@ def test_turning_off_auto_merge_leaves_pdf_deliveries_open(student):
 def test_no_changes_opens_nothing(student):
     clone, tmp_path = student
     assert deliver(clone, tmp_path) == []
+
+
+@posix_only
+def test_a_long_delivery_with_other_files_waits_for_review(student):
+    # Longer than a pipe buffer: a piped grep -q once read it as PDFs only.
+    clone, tmp_path = student
+    (clone / "slides/basics.pdf").write_bytes(b"%PDF-new")
+    notes = clone / "modules" / ("m" * 60)
+    notes.mkdir(parents=True)
+    for number in range(2000):
+        (notes / f"note_{number:04d}_{'x' * 40}.md").write_text("new\n", encoding="utf-8")
+    calls = deliver(clone, tmp_path)
+    assert [call[:2] for call in calls] == [["pr", "create"]]
