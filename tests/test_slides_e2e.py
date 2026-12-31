@@ -5,7 +5,10 @@ folder has ``@slidev/cli``, ``@slidev/theme-default`` and
 ``playwright-chromium`` installed. Skipped otherwise.
 """
 
+import difflib
 import os
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -88,11 +91,25 @@ def test_pdf_export_writes_a_nonempty_pdf(course):
     assert pdf.read_bytes().startswith(b"%PDF-") and pdf.stat().st_size > 1000
 
 
-def test_an_unchanged_deck_exports_to_the_same_bytes(course):
+def readable(pdf_bytes, folder, name):
+    """The PDF with every stream decompressed, as lines, when qpdf is installed."""
+    source, plain = folder / f"{name}.pdf", folder / f"{name}.qdf.pdf"
+    source.write_bytes(pdf_bytes)
+    subprocess.run(
+        ["qpdf", "--qdf", "--object-streams=disable", str(source), str(plain)], check=False
+    )
+    return plain.read_bytes().decode("latin-1").splitlines() if plain.is_file() else []
+
+
+def test_an_unchanged_deck_exports_to_the_same_bytes(course, tmp_path):
     pdf = course / "dist/presentations/basics.pdf"
     exported = []
     for _ in range(2):
         result = run_export(ExportOptions(root=course, kind="slides"))
         assert result.exit_code is ExitCode.OK, [d.message for d in result.diagnostics]
         exported.append(pdf.read_bytes())
+    if exported[0] != exported[1] and shutil.which("qpdf"):
+        first, second = (readable(data, tmp_path, f"run{n}") for n, data in enumerate(exported))
+        changed = list(difflib.unified_diff(first, second, lineterm="", n=2))[:60]
+        pytest.fail("the two exports differ:\n" + "\n".join(changed))
     assert exported[0] == exported[1]
