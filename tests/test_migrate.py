@@ -50,7 +50,8 @@ def test_reports_every_kind_of_change_and_writes_nothing(legacy):
     manual = {m["path"]: m["what"] for m in data["manual"]}
     assert "same_as" in manual["day_02/solution/count_v2.py"]
     assert "raises" in manual["day_01/notes/02_input_is_text.py"]
-    assert "root requirements" in manual["day_02/requirements.txt"]
+    assert "day_02/requirements.txt" not in manual
+    assert declared["day_02/requirements.txt"] == "the module's own requirements.txt"
     assert [d["path"] for d in data["deletions"]] == ["day_02/day_02_loops.pdf"]
 
 

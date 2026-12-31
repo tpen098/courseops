@@ -15,7 +15,9 @@ course export --dry-run          # list what would ship; write nothing
 
 - `README.md`, and each file or folder listed in `distribution.include_root`,
   such as `pyproject.toml` or `requirements.txt`.
-- Each declared module's `notes/`, `exercises/` and `assets/` folders.
+- Each declared module's `notes/`, `exercises/` and `assets/` folders, and
+  its own `requirements.txt` when it has one, for packages only that module
+  needs.
 - An exercise's tests, only when the exercise sets `public_tests: true` and
   the course sets `distribution.include_public_tests: true`.
 - `CONTENTS.md`, generated: course name, modules in order, minutes and
@@ -88,7 +90,8 @@ commits or pushes.
 `course init` writes two GitHub Actions workflows (skip them with
 `--no-workflows`):
 
-- `checks.yml`: on every pull request, `course check` and `course test`.
+- `checks.yml`: on every pull request, `course check`, then `course test`
+  after installing pytest, the root `requirements.txt` and each module's own.
 - `delivery.yml`: on every push to `main`, export the PDFs, run
   `course export --to` against a checkout of `distribution.student_repo`, and
   open a pull request in the student repository. A pull request that changes

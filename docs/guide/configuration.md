@@ -23,7 +23,8 @@ my-course/
     │   ├── exercises/    student starter files
     │   ├── solutions/    reference solutions, or a solution.zip instead
     │   ├── tests/        exercise tests, private unless marked public
-    │   └── assets/       images and data
+    │   ├── assets/       images and data
+    │   └── requirements.txt  packages only this module needs, optional
     └── 02-functions/
         └── module.yaml
 ```

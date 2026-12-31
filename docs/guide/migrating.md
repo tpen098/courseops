@@ -17,9 +17,9 @@ The report groups its findings:
 | Rename | `day_02/` to `modules/02-loops/`, `exercise/` to `exercises/`, `solution/` to `solutions/` |
 | Write | `course.yaml` with the module IDs in order, one `module.yaml` per module |
 | Re-pack | a `solution.zip` whose entries sit inside a `solution/` folder |
-| Declare | `_v2` files as alternative solutions, starters that do not parse as `syntax_error: true`, notes folders with tests as `pytest` examples, folder starters as folder exercises, entries of an existing `tests/programs.json` or an `EXPECTED_ERRORS` table as examples |
+| Declare | `_v2` files as alternative solutions, a module-level `requirements.txt` kept as the module's own, starters that do not parse as `syntax_error: true`, notes folders with tests as `pytest` examples, folder starters as folder exercises, entries of an existing `tests/programs.json` or an `EXPECTED_ERRORS` table as examples |
 | Delete later | committed slide PDFs, once the delivery workflow builds them |
-| Decide by hand | a folder name with no topic, a module-level `requirements.txt`, expected failures with no exception type, output comparisons between programs |
+| Decide by hand | a folder name with no topic, expected failures with no exception type, output comparisons between programs |
 
 ## Order of work
 
